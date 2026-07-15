@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lombok Track Prep Planner</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --bg-elevated: #161b22;
+      --bg-card: #1f2933;
+      --accent: #3b82f6;
+      --accent-soft: rgba(59, 130, 246, 0.15);
+      --accent-strong: #2563eb;
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --danger: #f97373;
+      --success: #22c55e;
+      --border: #374151;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-pill: 999px;
+      --shadow-soft: 0 18px 40px rgba(0, 0, 0, 0.45);
+      --shadow-card: 0 12px 30px rgba(0, 0, 0, 0.45);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+      background: radial-gradient(circle at top left, #1f2933 0, #020617 45%, #000000 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+    }
+    .app-shell {
+      max-width: 480px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 16px 16px 32px;
+    }
+    .glass {
+      background: radial-gradient(circle at top left, rgba(15,23,42,0.9), rgba(3,7,18,0.96));
+      border-radius: 24px;
+      box-shadow: var(--shadow-soft);
+      border: 1px solid rgba(148,163,184,0.35);
+      padding: 18px 18px 22px;
+      backdrop-filter: blur(14px) saturate(140%);
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+    .branding {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .logo-pill {
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 25% 0%, #38bdf8 0, #1d4ed8 40%, #111827 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 0 1px rgba(148,163,184,0.6), 0 10px 25px rgba(15,23,42,0.9);
+    }
+    .logo-pill span {
+      font-weight: 700;
+      font-size: 0.9rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #e5e7eb;
+    }
+    .title {
+      display: flex;
+      flex-direction: column;
+    }
+    .title h1 {
+      font-size: 1.1rem;
+      letter-spacing: 0.04em;
+    }
+    .title p {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .pill-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      border-radius: 999px;
+      padding: 4px 10px;
+      background: rgba(15,23,42,0.85);
+      border: 1px solid rgba(148,163,184,0.5);
+      color: var(--muted);
+    }
+    .summary {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 18px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .summary strong { color: var(--text); }
+    .summary-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.75rem;
+      border-radius: var(--radius-pill);
+      padding: 4px 8px;
+      background: rgba(15,23,42,0.9);
+      border: 1px solid rgba(148,163,184,0.45);
+    }
+    .badge-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--accent);
+    }
+    .tracker-card {
+      background: linear-gradient(135deg, rgba(15,118,110,0.25), rgba(30,64,175,0.4));
+      border-radius: var(--radius-lg);
+      padding: 12px;
+      border: 1px solid rgba(59,130,246,0.6);
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-card);
+    }
+    .tracker-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .tracker-header h2 {
+      font-size: 0.9rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .streak-pill {
+      font-size: 0.75rem;
+      padding: 4px 9px;
+      border-radius: var(--radius-pill);
+      background: rgba(15,23,42,0.9);
+      border: 1px solid rgba(148,163,184,0.6);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .streak-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--success);
+    }
+    .progress-bar-shell {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(15,23,42,0.9);
+      overflow: hidden;
+      margin-bottom: 6px;
+      border: 1px solid rgba(148,163,184,0.5);
+    }
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, #22c55e, #3b82f6);
+      width: 0%;
+      transition: width 0.5s ease;
+    }
+    .progress-caption {
+      font-size: 0.78rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .day-card {
+      background: radial-gradient(circle at top left, #111827, #020617);
+      border-radius: var(--radius-lg);
+      padding: 12px 12px 10px;
+      border: 1px solid rgba(55,65,81,0.9);
+      box-shadow: var(--shadow-card);
+      margin-bottom: 10px;
+    }
+    .day-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .day-title {
+      display: flex;
+      flex-direction: column;
+    }
+    .day-title h3 {
+      font-size: 0.95rem;
+    }
+    .day-title span {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+    .day-type {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 4px 8px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(148,163,184,0.6);
+    }
+    .day-type.training {
+      background: rgba(22,163,74,0.14);
+      color: #bbf7d0;
+      border-color: rgba(34,197,94,0.7);
+    }
+    .day-type.rest {
+      background: rgba(15,23,42,0.9);
+      color: var(--muted);
+    }
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+      margin-top: 4px;
+    }
+    .pill {
+      font-size: 0.75rem;
+      padding: 4px 9px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(55,65,81,0.9);
+      background: rgba(15,23,42,0.88);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .pill-icon {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--accent);
+    }
+    .pill-muted .pill-icon {
+      background: var(--muted);
+    }
+    .pill-muted {
+      opacity: 0.7;
+    }
+    .checklist {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 6px;
+    }
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      padding: 4px 6px;
+      border-radius: var(--radius-md);
+      background: rgba(15,23,42,0.9);
+      border: 1px solid rgba(55,65,81,0.9);
+    }
+    .check-item label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+    }
+    .check-item input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      border-radius: 4px;
+      border: 1px solid rgba(148,163,184,0.8);
+      background: #020617;
+      accent-color: var(--accent);
+    }
+    .check-caption {
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+    .resource-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+    .resource-link {
+      font-size: 0.72rem;
+      padding: 4px 8px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(59,130,246,0.7);
+      background: var(--accent-soft);
+      color: #bfdbfe;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .resource-link span.icon {
+      font-size: 0.8rem;
+    }
+    .day-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 4px;
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+    .status-pill {
+      padding: 3px 8px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(148,163,184,0.7);
+      background: rgba(15,23,42,0.9);
+    }
+
+    .controls-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 12px;
+      gap: 10px;
+      font-size: 0.78rem;
+    }
+    .controls-row button {
+      flex: 1;
+      padding: 8px 10px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(148,163,184,0.8);
+      background: rgba(15,23,42,0.9);
+      color: var(--text);
+      font-size: 0.8rem;
+    }
+    .controls-row button.primary {
+      background: linear-gradient(135deg, #3b82f6, #22c55e);
+      border-color: rgba(59,130,246,0.9);
+    }
+
+    .section-heading {
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--muted);
+      margin-top: 16px;
+      margin-bottom: 6px;
+    }
+    .help-card {
+      font-size: 0.76rem;
+      color: var(--muted);
+      background: rgba(15,23,42,0.96);
+      border-radius: var(--radius-lg);
+      padding: 9px 10px;
+      border: 1px solid rgba(55,65,81,0.9);
+    }
+    .help-card strong { color: var(--text); }
+    .help-list { margin-top: 6px; }
+    .help-list li {
+      margin-left: 16px;
+      margin-bottom: 3px;
+    }
+
+    @media (max-width: 480px) {
+      .app-shell { padding: 12px 10px 24px; }
+      .glass { padding: 14px 14px 18px; }
+      .day-card { padding: 10px 10px 8px; }
+      .tracker-card { padding: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="glass">
+      <header>
+        <div class="branding">
+          <div class="logo-pill"><span>V4</span></div>
+          <div class="title">
+            <h1>Lombok Track Prep</h1>
+            <p>Ducati Panigale V4 · Daily checklist · 30–45 minutes</p>
+          </div>
+        </div>
+        <div class="pill-label">Jul 13 → Sep 5 · 2026</div>
+      </header>
+
+      <section class="summary">
+        <p><strong>Goal:</strong> Arrive in Lombok feeling strong, mobile and confident in your riding posture — not wrecked from soreness.</p>
+        <div class="summary-row">
+          <span>
+            Weekdays: training days (mobility, strength, core, posture, walk).<br />
+            Weekends: built-in recovery — light mobility only if you feel like it.
+          </span>
+        </div>
+        <div class="summary-row">
+          <div class="badge">
+            <div class="badge-dot"></div>
+            <span>Best used between 7:30–8:30 am</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="tracker-card">
+        <div class="tracker-header">
+          <h2>Prep streak</h2>
+          <div class="streak-pill">
+            <div class="streak-dot"></div>
+            <span id="streak-text">0 days in a row</span>
+          </div>
+        </div>
+        <div class="progress-bar-shell">
+          <div class="progress-bar" id="streak-bar"></div>
+        </div>
+        <div class="progress-caption">
+          <span id="completed-count">0 days completed</span>
+          <span id="total-count">0 days total</span>
+        </div>
+      </section>
+
+      <section id="days-container"></section>
+
+      <div class="controls-row">
+        <button type="button" class="primary" id="save-button">Save my progress</button>
+        <button type="button" id="clear-button">Clear all checkboxes</button>
+      </div>
+
+      <h2 class="section-heading">How to install on iPhone</h2>
+      <div class="help-card">
+        <p><strong>Step 1:</strong> Download this HTML file to your iPhone (AirDrop, email, or iCloud Drive) and open it in the <strong>Files</strong> app.</p>
+        <ul class="help-list">
+          <li>Locate the file in <strong>Files → Browse → iCloud Drive / On My iPhone</strong>.</li>
+          <li>Tap the file once — it should open in a simple viewer.</li>
+        </ul>
+        <p><strong>Step 2:</strong> Tap the <strong>Share</strong> icon and choose <strong>Open in Safari</strong>.</p>
+        <ul class="help-list">
+          <li>Once open in Safari, tap the <strong>Share</strong> icon again.</li>
+          <li>Scroll down and tap <strong>“Add to Home Screen”</strong>.</li>
+        </ul>
+        <p><strong>Step 3:</strong> Give it a name (e.g., “Track Prep”) and tap <strong>Add</strong>. You’ll now see an app icon on your home screen that opens this planner full-screen like a native app.</p>
+        <p style="margin-top:6px;"><strong>Editing & using it:</strong> Just tap each checkbox as you complete an item. Hit “Save my progress” at the bottom — this stores your completion data right inside the file (no coding needed).</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const schedule = [
+      { date: '2026-07-13', weekday: 'Monday', type: 'training' },
+      { date: '2026-07-14', weekday: 'Tuesday', type: 'training' },
+      { date: '2026-07-15', weekday: 'Wednesday', type: 'training' },
+      { date: '2026-07-16', weekday: 'Thursday', type: 'training' },
+      { date: '2026-07-17', weekday: 'Friday', type: 'training' },
+      { date: '2026-07-18', weekday: 'Saturday', type: 'rest' },
+      { date: '2026-07-19', weekday: 'Sunday', type: 'rest' },
+      { date: '2026-07-20', weekday: 'Monday', type: 'training' },
+      { date: '2026-07-21', weekday: 'Tuesday', type: 'training' },
+      { date: '2026-07-22', weekday: 'Wednesday', type: 'training' },
+      { date: '2026-07-23', weekday: 'Thursday', type: 'training' },
+      { date: '2026-07-24', weekday: 'Friday', type: 'training' },
+      { date: '2026-07-25', weekday: 'Saturday', type: 'rest' },
+      { date: '2026-07-26', weekday: 'Sunday', type: 'rest' },
+      { date: '2026-07-27', weekday: 'Monday', type: 'training' },
+      { date: '2026-07-28', weekday: 'Tuesday', type: 'training' },
+      { date: '2026-07-29', weekday: 'Wednesday', type: 'training' },
+      { date: '2026-07-30', weekday: 'Thursday', type: 'training' },
+      { date: '2026-07-31', weekday: 'Friday', type: 'training' },
+      { date: '2026-08-01', weekday: 'Saturday', type: 'rest' },
+      { date: '2026-08-02', weekday: 'Sunday', type: 'rest' },
+      { date: '2026-08-03', weekday: 'Monday', type: 'training' },
+      { date: '2026-08-04', weekday: 'Tuesday', type: 'training' },
+      { date: '2026-08-05', weekday: 'Wednesday', type: 'training' },
+      { date: '2026-08-06', weekday: 'Thursday', type: 'training' },
+      { date: '2026-08-07', weekday: 'Friday', type: 'training' },
+      { date: '2026-08-08', weekday: 'Saturday', type: 'rest' },
+      { date: '2026-08-09', weekday: 'Sunday', type: 'rest' },
+      { date: '2026-08-10', weekday: 'Monday', type: 'training' },
+      { date: '2026-08-11', weekday: 'Tuesday', type: 'training' },
+      { date: '2026-08-12', weekday: 'Wednesday', type: 'training' },
+      { date: '2026-08-13', weekday: 'Thursday', type: 'training' },
+      { date: '2026-08-14', weekday: 'Friday', type: 'training' },
+      { date: '2026-08-15', weekday: 'Saturday', type: 'rest' },
+      { date: '2026-08-16', weekday: 'Sunday', type: 'rest' },
+      { date: '2026-08-17', weekday: 'Monday', type: 'training' },
+      { date: '2026-08-18', weekday: 'Tuesday', type: 'training' },
+      { date: '2026-08-19', weekday: 'Wednesday', type: 'training' },
+      { date: '2026-08-20', weekday: 'Thursday', type: 'training' },
+      { date: '2026-08-21', weekday: 'Friday', type: 'training' },
+      { date: '2026-08-22', weekday: 'Saturday', type: 'rest' },
+      { date: '2026-08-23', weekday: 'Sunday', type: 'rest' },
+      { date: '2026-08-24', weekday: 'Monday', type: 'training' },
+      { date: '2026-08-25', weekday: 'Tuesday', type: 'training' },
+      { date: '2026-08-26', weekday: 'Wednesday', type: 'training' },
+      { date: '2026-08-27', weekday: 'Thursday', type: 'training' },
+      { date: '2026-08-28', weekday: 'Friday', type: 'training' },
+      { date: '2026-08-29', weekday: 'Saturday', type: 'rest' },
+      { date: '2026-08-30', weekday: 'Sunday', type: 'rest' },
+      { date: '2026-08-31', weekday: 'Monday', type: 'training' },
+      { date: '2026-09-01', weekday: 'Tuesday', type: 'training' },
+      { date: '2026-09-02', weekday: 'Wednesday', type: 'training' },
+      { date: '2026-09-03', weekday: 'Thursday', type: 'training' },
+      { date: '2026-09-04', weekday: 'Friday', type: 'training' },
+      { date: '2026-09-05', weekday: 'Saturday', type: 'rest' }
+    ];
+
+    const YT = {
+      mobility: 'https://www.youtube.com/watch?v=WjkvV1-JOs4', // Beginner mobility follow-along [web:3]
+      strength: 'https://www.youtube.com/watch?v=18_Minute_Beginner_Lower_Body_Workout_Placeholder',
+      core: 'https://www.youtube.com/watch?v=b_TTLmmQmXU', // 10-min deep core, beginner-friendly [web:15]
+      posture: 'https://www.youtube.com/watch?v=Z69KT4ShM6Y', // Track day body position tips [web:17]
+      walk: 'https://www.youtube.com/results?search_query=10+minute+low+impact+walking+workout'
+    };
+
+    // override strength link with a specific low-impact beginner legs video
+    YT.strength = 'https://www.youtube.com/watch?v=Dy5ZwDkkaOM'; // 18 min beginner low impact legs & glutes, no equipment [web:19]
+
+    const daysContainer = document.getElementById('days-container');
+
+    function formatDisplayDate(iso) {
+      const d = new Date(iso + 'T00:00:00');
+      const opts = { month: 'short', day: 'numeric' };
+      return d.toLocaleDateString('en-GB', opts);
+    }
+
+    function renderDays() {
+      daysContainer.innerHTML = '';
+      schedule.forEach((day, idx) => {
+        const card = document.createElement('article');
+        card.className = 'day-card';
+        card.dataset.index = idx;
+        const isTraining = day.type === 'training';
+
+        const header = document.createElement('div');
+        header.className = 'day-header';
+        const title = document.createElement('div');
+        title.className = 'day-title';
+        title.innerHTML = `<h3>${day.weekday} · ${formatDisplayDate(day.date)}</h3><span>${day.type === 'training' ? '30–45 min, morning block' : 'Recovery focus'}</span>`;
+        const typeTag = document.createElement('div');
+        typeTag.className = 'day-type ' + day.type;
+        typeTag.textContent = day.type === 'training' ? 'Training' : 'Rest / optional mobility';
+        header.appendChild(title);
+        header.appendChild(typeTag);
+        card.appendChild(header);
+
+        const pillRow = document.createElement('div');
+        pillRow.className = 'pill-row';
+        const tags = isTraining
+          ? [
+              { key: 'mobility', label: 'Mobility · 10 min' },
+              { key: 'strength', label: 'Lower body · 10–18 min' },
+              { key: 'core', label: 'Core · 10 min' },
+              { key: 'posture', label: 'Riding posture · 5–10 min' },
+              { key: 'walk', label: 'Walk · 15–20 min' }
+            ]
+          : [
+              { key: 'mobility', label: 'Optional light mobility' }
+            ];
+        tags.forEach(t => {
+          const pill = document.createElement('div');
+          pill.className = 'pill';
+          pill.innerHTML = `<span class="pill-icon"></span><span>${t.label}</span>`;
+          pillRow.appendChild(pill);
+        });
+        card.appendChild(pillRow);
+
+        const checklist = document.createElement('div');
+        checklist.className = 'checklist';
+
+        function addItem(idSuffix, labelText, captionText) {
+          const wrap = document.createElement('div');
+          wrap.className = 'check-item';
+          const label = document.createElement('label');
+          const cb = document.createElement('input');
+          cb.type = 'checkbox';
+          cb.id = `day-${idx}-${idSuffix}`;
+          cb.dataset.dayIndex = idx;
+          cb.dataset.itemKey = idSuffix;
+          const textWrap = document.createElement('div');
+          const main = document.createElement('div');
+          main.textContent = labelText;
+          const cap = document.createElement('div');
+          cap.className = 'check-caption';
+          cap.textContent = captionText;
+          textWrap.appendChild(main);
+          textWrap.appendChild(cap);
+          label.appendChild(cb);
+          label.appendChild(textWrap);
+          wrap.appendChild(label);
+          checklist.appendChild(wrap);
+        }
+
+        if (isTraining) {
+          addItem('mobility', 'Mobility routine', 'Follow the 10-min beginner mobility video.');
+          addItem('strength', 'Lower-body strength', 'Do the low-impact legs workout (no jumping).');
+          addItem('core', 'Core stability', 'Complete the 10-min deep core session.');
+          addItem('posture', 'Track posture drill', 'Practice riding tuck and side-to-side body position.');
+          addItem('walk', 'Walk', '15–20 min brisk walk sometime today.');
+        } else {
+          addItem('mobility', 'Light mobility (optional)', 'If you feel stiff, do the 10-min mobility — otherwise rest.');
+        }
+
+        card.appendChild(checklist);
+
+        const resRow = document.createElement('div');
+        resRow.className = 'resource-row';
+        if (isTraining) {
+          const mLink = document.createElement('a');
+          mLink.href = YT.mobility;
+          mLink.target = '_blank';
+          mLink.rel = 'noopener noreferrer';
+          mLink.className = 'resource-link';
+          mLink.innerHTML = '<span class="icon">▶</span><span>Mobility video</span>';
+          resRow.appendChild(mLink);
+
+          const sLink = document.createElement('a');
+          sLink.href = YT.strength;
+          sLink.target = '_blank';
+          sLink.rel = 'noopener noreferrer';
+          sLink.className = 'resource-link';
+          sLink.innerHTML = '<span class="icon">▶</span><span>Legs & glutes video</span>';
+          resRow.appendChild(sLink);
+
+          const cLink = document.createElement('a');
+          cLink.href = YT.core;
+          cLink.target = '_blank';
+          cLink.rel = 'noopener noreferrer';
+          cLink.className = 'resource-link';
+          cLink.innerHTML = '<span class="icon">▶</span><span>Core video</span>';
+          resRow.appendChild(cLink);
+
+          const pLink = document.createElement('a');
+          pLink.href = YT.posture;
+          pLink.target = '_blank';
+          pLink.rel = 'noopener noreferrer';
+          pLink.className = 'resource-link';
+          pLink.innerHTML = '<span class="icon">▶</span><span>Track posture tips</span>';
+          resRow.appendChild(pLink);
+        } else {
+          const mLink = document.createElement('a');
+          mLink.href = YT.mobility;
+          mLink.target = '_blank';
+          mLink.rel = 'noopener noreferrer';
+          mLink.className = 'resource-link';
+          mLink.innerHTML = '<span class="icon">▶</span><span>Optional mobility video</span>';
+          resRow.appendChild(mLink);
+        }
+        card.appendChild(resRow);
+
+        const footer = document.createElement('div');
+        footer.className = 'day-footer';
+        const status = document.createElement('span');
+        status.className = 'status-pill';
+        status.id = `status-${idx}`;
+        status.textContent = 'Not completed yet';
+        footer.appendChild(status);
+        const dur = document.createElement('span');
+        dur.textContent = isTraining ? 'Est. 30–45 min total' : 'Rest day';
+        footer.appendChild(dur);
+        card.appendChild(footer);
+
+        daysContainer.appendChild(card);
+      });
+    }
+
+    const STORAGE_KEY = 'trackPrepProgress_v4';
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return {};
+        return JSON.parse(raw);
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveProgress(data) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      } catch (e) {
+        console.warn('Could not save progress', e);
+      }
+    }
+
+    function hydrateFromStorage() {
+      const data = loadProgress();
+      const checkboxes = document.querySelectorAll('.check-item input[type="checkbox"]');
+      checkboxes.forEach(cb => {
+        const dayIndex = cb.dataset.dayIndex;
+        const key = cb.dataset.itemKey;
+        const state = data?.[dayIndex]?.[key];
+        cb.checked = !!state;
+      });
+      updateStatusesAndStreak();
+    }
+
+    function updateStatusesAndStreak() {
+      const data = loadProgress();
+      let completedDays = 0;
+      let currentStreak = 0;
+      let maxPossibleStreak = schedule.filter(d => d.type === 'training').length;
+
+      schedule.forEach((day, idx) => {
+        const statusEl = document.getElementById(`status-${idx}`);
+        const entries = data?.[idx];
+        if (!entries) {
+          if (statusEl) statusEl.textContent = 'Not completed yet';
+          return;
+        }
+        const keys = Object.keys(entries);
+        const allTrue = keys.length > 0 && keys.every(k => entries[k]);
+        if (allTrue && day.type === 'training') {
+          completedDays += 1;
+        }
+        if (statusEl) {
+          statusEl.textContent = allTrue ? 'All checklist items completed' : 'Partially done';
+        }
+      });
+
+      // Simple streak: count consecutive fully-completed training days from the beginning
+      for (let i = 0; i < schedule.length; i++) {
+        const day = schedule[i];
+        if (day.type !== 'training') break;
+        const entries = data?.[i];
+        const keys = entries ? Object.keys(entries) : [];
+        const allTrue = keys.length > 0 && keys.every(k => entries[k]);
+        if (allTrue) {
+          currentStreak += 1;
+        } else {
+          break;
+        }
+      }
+
+      const streakText = document.getElementById('streak-text');
+      const bar = document.getElementById('streak-bar');
+      const completedEl = document.getElementById('completed-count');
+      const totalEl = document.getElementById('total-count');
+      if (streakText) {
+        streakText.textContent = `${currentStreak} day${currentStreak === 1 ? '' : 's'} in a row`;
+      }
+      if (bar) {
+        const pct = maxPossibleStreak ? (completedDays / maxPossibleStreak) * 100 : 0;
+        bar.style.width = `${pct.toFixed(0)}%`;
+      }
+      if (completedEl) {
+        completedEl.textContent = `${completedDays} training day${completedDays === 1 ? '' : 's'} completed`;
+      }
+      if (totalEl) {
+        totalEl.textContent = `${maxPossibleStreak} training days total`;
+      }
+    }
+
+    function captureCurrentState() {
+      const data = loadProgress();
+      const checkboxes = document.querySelectorAll('.check-item input[type="checkbox"]');
+      checkboxes.forEach(cb => {
+        const idx = cb.dataset.dayIndex;
+        const key = cb.dataset.itemKey;
+        if (!data[idx]) data[idx] = {};
+        data[idx][key] = cb.checked;
+      });
+      saveProgress(data);
+      updateStatusesAndStreak();
+      alert('Progress saved inside this app. You can close it and come back without losing checkmarks.');
+    }
+
+    function clearAll() {
+      localStorage.removeItem(STORAGE_KEY);
+      const checkboxes = document.querySelectorAll('.check-item input[type="checkbox"]');
+      checkboxes.forEach(cb => { cb.checked = false; });
+      updateStatusesAndStreak();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderDays();
+      hydrateFromStorage();
+      const saveBtn = document.getElementById('save-button');
+      const clearBtn = document.getElementById('clear-button');
+      if (saveBtn) saveBtn.addEventListener('click', captureCurrentState);
+      if (clearBtn) clearBtn.addEventListener('click', clearAll);
+
+      // Live update statuses when checkboxes change
+      document.addEventListener('change', (e) => {
+        if (e.target && e.target.matches('.check-item input[type="checkbox"]')) {
+          captureCurrentState();
+        }
+      });
+    });
+  </script>
+</body>
+</html>
